@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather App</title>
+
+<style>
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#2196F3,#673ab7);
+}
+
+.container{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    width:330px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+input{
+    padding:8px;
+    width:65%;
+}
+
+button{
+    padding:8px 10px;
+    background:#2196F3;
+    color:white;
+    border:none;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    opacity:0.8;
+}
+
+.weather{
+    margin-top:20px;
+}
+
+.temp{
+    font-size:35px;
+    font-weight:bold;
+}
+
+img{
+    width:80px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🌤 Weather App</h2>
+
+<input type="text" id="city" placeholder="Enter city">
+<button onclick="getWeather()">Search</button>
+<button onclick="getLocationWeather()">📍</button>
+
+<div class="weather" id="weather"></div>
+
+</div>
+
+
+<!-- <script>
+
+/* ===== Your API key ===== */
+const apiKey = "1771a8fda6845fb1a6287f390a9ac752";
+
+
+/* Enter key support */
+document.getElementById("city").addEventListener("keypress", function(e){
+    if(e.key === "Enter") getWeather();
+});
+
+
+/* ===== Get weather by city ===== */
+async function getWeather(){
+
+    const city = document.getElementById("city").value.trim();
+
+    if(city === "") return;
+
+    showLoading();
+
+    try{
+        const response = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`);
+
+        const data = await response.json();
+
+        if(data.cod !== 200){
+            showError("City not found!");
+            return;
+        }
+
+        showWeather(data);
+
+    }catch(err){
+        showError("Network error!");
+    }
+}
+
+
+/* ===== Location weather ===== */
+function getLocationWeather(){
+
+    showLoading();
+
+    navigator.geolocation.getCurrentPosition(async(pos)=>{
+
+        try{
+            const response = await fetch(
+            `https://api.openweathermap.org/data/2.5/weather?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&appid=${apiKey}&units=metric`);
+
+            const data = await response.json();
+
+            showWeather(data);
+
+        }catch{
+            showError("Location error!");
+        }
+
+    });
+}
+
+
+/* ===== Loading ===== */
+function showLoading(){
+    document.getElementById("weather").innerHTML = "Loading...";
+}
+
+
+/* ===== Error ===== */
+function showError(msg){
+    document.getElementById("weather").innerHTML = msg;
+}
+
+
+/* ===== Show weather ===== */
+function showWeather(data){
+
+    const icon = data.weather[0].icon;
+
+    document.getElementById("weather").innerHTML = `
+        <h3>${data.name}</h3>
+        <img src="https://openweathermap.org/img/wn/${icon}@2x.png">
+        <div class="temp">${data.main.temp}°C</div>
+        <p>${data.weather[0].main}</p>
+        <p>Humidity: ${data.main.humidity}%</p>
+        <p>Wind: ${data.wind.speed} m/s</p>
+    `;
+}
+
+</script> -->
+
+
+<script>
+
+const apiKey = "1771a8fda6845fb1a6287f390a9ac752";
+
+async function getWeather(){
+
+    let city = document.getElementById("city").value.trim();
+
+    if(!city) return;
+
+    document.getElementById("weather").innerHTML = "Loading...";
+
+    try{
+
+        const res = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`);
+
+        const data = await res.json();
+
+        console.log(data); // 🔥 DEBUG
+
+        /* ===== Handle errors clearly ===== */
+        if(data.cod == 401){
+            showError("Invalid API key!");
+            return;
+        }
+
+        if(data.cod == 404){
+            showError("City not found! Try: Delhi / Mumbai");
+            return;
+        }
+
+        showWeather(data);
+
+    }catch{
+        showError("Network error!");
+    }
+}
+
+
+function showWeather(data){
+
+    document.getElementById("weather").innerHTML = `
+        <h3>${data.name}</h3>
+        <h2>${data.main.temp}°C</h2>
+        <p>${data.weather[0].description}</p>
+        <p>Humidity: ${data.main.humidity}%</p>
+        <p>Wind: ${data.wind.speed} m/s</p>
+    `;
+}
+
+function showError(msg){
+    document.getElementById("weather").innerHTML = msg;
+}
+
+</script>
+
+</body>
+</html>
